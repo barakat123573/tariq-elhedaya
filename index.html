@@ -1,218 +1,273 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أكاديمية طريق الهداية</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أكاديمية طريق الهداية</title>
+<meta name="description" content="أكاديمية طريق الهداية - متخصصة في تحفيظ القرآن الكريم بالتجويد والتفسير">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
-
-  <!-- GSAP -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-
-  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- ═══════════════════════════════════════════
-       LOADING / SPLASH SCREEN
-  ═══════════════════════════════════════════ -->
-  <div id="loader">
-    <div class="loader-bg-pattern"></div>
-    <div class="loader-content">
-      <div class="loader-logo-wrap">
-        <img id="loader-logo" src="logo.png" alt="شعار الأكاديمية"
-             onerror="this.style.display='none'; document.getElementById('loader-logo-fallback').style.display='flex';" />
-        <div id="loader-logo-fallback" class="loader-logo-fallback">
-          <span class="loader-logo-icon">☽</span>
+<!-- LOADING SCREEN -->
+<div id="loader">
+  <div class="loader-logo">
+    <div class="loader-aura"></div>
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="logoGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#C9A227"/>
+          <stop offset="100%" stop-color="#0B5D4D"/>
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="46" fill="none" stroke="url(#logoGrad)" stroke-width="2"/>
+      <circle cx="50" cy="50" r="40" fill="none" stroke="#C9A227" stroke-width="0.5" stroke-dasharray="3 6"/>
+      <polygon points="50,12 56,32 76,32 60,45 66,65 50,54 34,65 40,45 24,32 44,32" fill="none" stroke="#C9A227" stroke-width="1.5"/>
+      <text x="50" y="56" text-anchor="middle" font-family="'Cairo',sans-serif" font-size="11" font-weight="800" fill="#0B5D4D">طريق</text>
+      <text x="50" y="70" text-anchor="middle" font-family="'Cairo',sans-serif" font-size="9" font-weight="600" fill="#C9A227">الهداية</text>
+    </svg>
+  </div>
+  <div class="loader-title">أكاديمية طريق الهداية</div>
+  <div class="loader-subtitle">رحلتك مع القرآن تبدأ هنا</div>
+  <div class="loader-dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#home" class="nav-logo">
+    <svg class="nav-logo-icon" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="19" r="18" fill="none" stroke="var(--gold)" stroke-width="1.5"/>
+      <polygon points="19,5 22,14 31,14 24,19 27,28 19,23 11,28 14,19 7,14 16,14" fill="none" stroke="var(--emerald)" stroke-width="1.2"/>
+      <text x="19" y="21" text-anchor="middle" font-family="'Cairo',sans-serif" font-size="5" font-weight="800" fill="var(--emerald)">هداية</text>
+    </svg>
+    <div class="nav-logo-text">أكاديمية<br>طريق الهداية</div>
+  </a>
+  <div class="nav-right">
+    <!-- Premium Theme Toggle -->
+    <div class="theme-toggle-wrap">
+      <button class="theme-toggle" id="themeToggle" aria-label="تبديل الوضع">
+        <div class="toggle-track">
+          <div class="toggle-stars" id="toggleStars"></div>
         </div>
+        <div class="toggle-knob" id="toggleKnob"></div>
+      </button>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="القائمة">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE OVERLAY -->
+<div class="mobile-overlay" id="mobileOverlay"></div>
+<div class="mobile-menu" id="mobileMenu">
+  <div class="mobile-menu-logo">
+    <svg width="36" height="36" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="19" r="18" fill="none" stroke="var(--gold)" stroke-width="1.5"/>
+      <polygon points="19,5 22,14 31,14 24,19 27,28 19,23 11,28 14,19 7,14 16,14" fill="none" stroke="var(--emerald)" stroke-width="1.2"/>
+    </svg>
+    <span style="font-weight:800;color:var(--emerald)">طريق الهداية</span>
+  </div>
+  <a href="#home" class="menu-link">الرئيسية</a>
+  <a href="#about" class="menu-link">عن الأكاديمية</a>
+  <a href="#programs" class="menu-link">البرامج</a>
+  <a href="https://wa.me/201040907795" target="_blank" class="menu-link" style="color:var(--gold)">تواصل معنا</a>
+</div>
+
+<!-- HERO -->
+<section id="home">
+  <div class="pattern-bg"></div>
+  <div class="particles" id="particles"></div>
+  <div class="stars" id="stars"></div>
+  <div class="hero-content">
+    <div class="hero-verse">
+      إِنَّا نَحْنُ نَزَّلْنَا الذِّكْرَ وَإِنَّا لَهُ لَحَافِظُونَ
+    </div>
+    <p class="hero-tagline">مشوارك لحفظ القرآن يبدأ بخطوة.. واحنا هنكون معاك خطوة بخطوة</p>
+    <p class="hero-sub">من أول حرف لحد ما تبقى حافظ متقن بإذن الله</p>
+    <a href="#about" class="btn-primary" id="startBtn">ابدأ رحلتك ✨</a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="pattern-bg"></div>
+  <div class="container">
+    <h2 class="section-title reveal">أكاديمية طريق الهداية</h2>
+    <div class="section-divider reveal"></div>
+    <p class="section-subtitle reveal">طريقك للهداية يبدأ من كتاب الله</p>
+    <p class="about-desc reveal">
+      احنا أكاديمية متخصصة في تحفيظ القرآن الكريم بالتجويد والتفسير الميسر.
+      بنقبل جميع الأعمار من 10 سنوات حتى 70 سنة، لأن القرآن ليس له سن.
+      هدفنا أن نساعدك تختم، تفهم، وتثبت حفظك بأسهل طريقة وبمتابعة شخصية من معلمين متقنين.
+    </p>
+    <div class="about-cards">
+      <div class="about-card">
+        <div class="about-card-icon">📖</div>
+        <h3>تحفيظ متقن</h3>
+        <p>حفظ القرآن الكريم بأسلوب علمي ومتدرج مع متابعة شخصية مستمرة</p>
       </div>
-      <h1 class="loader-title">أكاديمية طريق الهداية</h1>
-      <p class="loader-sub">بسم الله الرحمن الرحيم</p>
-      <div class="loader-bar-wrap">
-        <div class="loader-bar"><div class="loader-bar-fill" id="loader-bar-fill"></div></div>
+      <div class="about-card">
+        <div class="about-card-icon">🎓</div>
+        <h3>معلمون متخصصون</h3>
+        <p>نخبة من المعلمين المجازين بالسند المتصل في علوم القرآن والتجويد</p>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">🌙</div>
+        <h3>جميع الأعمار</h3>
+        <p>من 10 إلى 70 سنة — لأن القرآن ليس له سن، وكل وقت هو وقت البداية</p>
+      </div>
+      <div class="about-card">
+        <div class="about-card-icon">💫</div>
+        <h3>تفسير ميسر</h3>
+        <p>نفهم القرآن مع الحفظ — التفسير الذي يثبت الآيات في القلب</p>
       </div>
     </div>
   </div>
+</section>
 
-  <!-- ═══════════════════════════════════════════
-       HEADER
-  ═══════════════════════════════════════════ -->
-  <header id="header">
-    <div class="header-inner">
-      <div class="header-logo" data-scroll-link="hero">
-        <img src="logo.png" alt="شعار" class="header-logo-img"
-             onerror="this.style.display='none'; document.getElementById('header-logo-fallback').style.display='flex';" />
-        <div id="header-logo-fallback" class="header-logo-fallback">
-          <span>☽</span>
+<!-- PROGRAMS -->
+<section id="programs">
+  <div class="pattern-bg"></div>
+  <div class="container">
+    <h2 class="section-title reveal">اختر البرنامج المناسب لك</h2>
+    <div class="section-divider reveal"></div>
+    <p class="section-subtitle reveal">ثلاثة مسارات — كل واحد طريق للقرآن</p>
+    <div class="programs-grid">
+
+      <!-- PROGRAM 1 -->
+      <div class="prog-card prog-card-3d" data-prog="1">
+        <div class="prog-card-inner">
+          <div class="prog-card-header">
+            <div class="prog-num">٠١</div>
+            <div class="prog-icon">📜</div>
+            <div class="prog-title">ختمة التلاوة والتفسير الميسر</div>
+          </div>
+          <button class="btn-info" onclick="openModal(1)">معرفة معلومات البرنامج</button>
         </div>
-        <span class="header-academy-name">طريق الهداية</span>
       </div>
-      <button class="hamburger" id="hamburger" aria-label="فتح القائمة">
-        <span></span><span></span><span></span>
-      </button>
+
+      <!-- PROGRAM 2 -->
+      <div class="prog-card prog-card-3d" data-prog="2">
+        <div class="prog-card-inner">
+          <div class="prog-card-header">
+            <div class="prog-num">٠٢</div>
+            <div class="prog-icon">⭐</div>
+            <div class="prog-title">حفظ القرآن + التفسير الميسر</div>
+          </div>
+          <button class="btn-info" onclick="openModal(2)">معرفة معلومات البرنامج</button>
+        </div>
+      </div>
+
+      <!-- PROGRAM 3 -->
+      <div class="prog-card prog-card-3d" data-prog="3">
+        <div class="prog-card-inner">
+          <div class="prog-card-header">
+            <div class="prog-num">٠٣</div>
+            <div class="prog-icon">🏅</div>
+            <div class="prog-title">الحفظ المتقن + التفسير الشامل</div>
+          </div>
+          <button class="btn-info" onclick="openModal(3)">معرفة معلومات البرنامج</button>
+        </div>
+      </div>
+
     </div>
-  </header>
+  </div>
+</section>
 
-  <!-- ═══════════════════════════════════════════
-       SLIDE MENU
-  ═══════════════════════════════════════════ -->
-  <div class="menu-overlay" id="menu-overlay"></div>
-  <nav class="slide-menu" id="slide-menu">
-    <button class="menu-close" id="menu-close">✕</button>
-    <ul class="menu-list">
-      <li><a href="#" class="menu-link" data-scroll-link="hero">الصفحة الرئيسية</a></li>
-      <li><a href="#" class="menu-link" data-scroll-link="about">من نحن</a></li>
-      <li><a href="#" class="menu-link" data-scroll-link="packages">الباقات</a></li>
-      <li><a href="#" class="menu-link" data-scroll-link="register">التسجيل</a></li>
-    </ul>
-    <div class="menu-verse">
-      <p>﴿ اقۡرَأۡ بِٱسۡمِ رَبِّكَ الَّذِي خَلَقَ ﴾</p>
+<!-- ===== PROGRAM MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal-sheet" id="modalSheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-header-text">
+        <div class="modal-prog-num" id="modalProgNum"></div>
+        <div class="modal-title" id="modalTitle"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()" aria-label="إغلاق">✕</button>
     </div>
-  </nav>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
 
-  <!-- ═══════════════════════════════════════════
-       MAIN CONTENT WRAPPER
-  ═══════════════════════════════════════════ -->
-  <main id="main-content">
+<!-- FOOTER -->
+<footer>
+  <div class="footer-geo">
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="islamicPat" x="0" y="0" width="60" height="60" patternUnits="userSpaceOnUse">
+          <!-- 8-point star pattern -->
+          <polygon points="30,5 34,22 50,15 43,30 58,34 43,38 50,54 34,47 30,64 26,47 10,54 17,38 2,34 17,30 10,15 26,22" fill="none" stroke="#fff" stroke-width="0.7"/>
+          <polygon points="30,18 33,27 42,24 39,33 48,36 39,39 42,48 33,45 30,54 27,45 18,48 21,39 12,36 21,33 18,24 27,27" fill="none" stroke="#fff" stroke-width="0.4"/>
+        </pattern>
+      </defs>
+      <rect width="400" height="300" fill="url(#islamicPat)"/>
+    </svg>
+  </div>
+  <div class="footer-glow-1"></div>
+  <div class="footer-glow-2"></div>
 
-    <!-- ── HERO ── -->
-    <section id="hero" class="section hero-section">
-      <div class="hero-bg-pattern"></div>
-      <div class="hero-inner container">
-        <div class="quran-card hero-verse-card" id="hero-verse-card">
-          <span class="quran-card-label">آية كريمة</span>
-          <p class="quran-verse">إِنَّا نَحۡنُ نَزَّلۡنَا الذِّكۡرَ وَإِنَّا لَهُۥ لَحَٰفِظُونَ</p>
-          <span class="quran-card-ref">— سورة الحجر، الآية ٩</span>
-        </div>
-        <div class="hero-text" id="hero-text">
-          <h1 class="hero-headline">
-            مشوارك لحفظ القرآن<br/>
-            <span class="gold-text">يبدأ بخطوة</span>
-          </h1>
-          <p class="hero-sub">
-            واحنا هنكون معاك خطوة بخطوة
-            <br/>من أول حرف لحد ما تبقى حافظ متقن بإذن الله
-          </p>
-          <button class="btn-gold" data-scroll-link="about">من نحن</button>
-        </div>
+  <div class="footer-inner">
+    <div class="footer-logo-wrap reveal">
+      <svg class="footer-logo-icon" viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="26" cy="26" r="24" fill="none" stroke="#C9A227" stroke-width="1.5"/>
+        <circle cx="26" cy="26" r="19" fill="none" stroke="rgba(201,162,39,0.3)" stroke-width="0.6" stroke-dasharray="3 5"/>
+        <polygon points="26,8 29.5,18 40,18 31.5,24.5 35,34.5 26,28 17,34.5 20.5,24.5 12,18 22.5,18" fill="none" stroke="#C9A227" stroke-width="1.4"/>
+        <text x="26" y="29" text-anchor="middle" font-family="'Cairo',sans-serif" font-size="7" font-weight="800" fill="#C9A227">هداية</text>
+      </svg>
+      <div class="footer-logo-text-wrap">
+        <div class="footer-name">أكاديمية طريق الهداية</div>
+        <div class="footer-tagline">رحلتك مع القرآن تبدأ هنا</div>
       </div>
-      <div class="hero-scroll-hint">
-        <span></span>
-      </div>
-    </section>
-
-    <!-- ── ABOUT ── -->
-    <section id="about" class="section about-section">
-      <div class="section-pattern"></div>
-      <div class="container about-inner">
-        <div class="section-eyebrow reveal-up">طريقك للهداية</div>
-        <h2 class="section-title reveal-up">أكاديمية طريق الهداية</h2>
-        <p class="section-subtitle reveal-up">طريقك للهداية يبدأ من كتاب الله</p>
-        <div class="about-body reveal-up">
-          <p>احنا أكاديمية متخصصة في تحفيظ القرآن الكريم بالتجويد والتفسير الميسر.</p>
-          <p>بنقبل جميع الأعمار من ١٠ سنين لحد ٧٠ سنة، لأن القرآن ملهوش سن.</p>
-          <p>هدفنا نساعدك تختم، تفهم، وتثبت حفظك بأسهل طريقة وبمتابعة شخصية من معلمين متقنين.</p>
-        </div>
-        <div class="about-features reveal-up">
-          <div class="feature-pill">📖 تجويد أصيل</div>
-          <div class="feature-pill">🌙 تفسير ميسر</div>
-          <div class="feature-pill">👤 متابعة شخصية</div>
-          <div class="feature-pill">🎓 جميع الأعمار</div>
-        </div>
-        <button class="btn-gold reveal-up" data-scroll-link="packages">للذهاب للباقات</button>
-      </div>
-    </section>
-
-    <!-- ── PACKAGES ── -->
-    <section id="packages" class="section packages-section">
-      <div class="section-pattern"></div>
-      <div class="container">
-        <div class="section-eyebrow reveal-up">ابدأ رحلتك</div>
-        <h2 class="section-title reveal-up">اختر الباقة المناسبة لك</h2>
-        <div class="packages-grid" id="packages-grid">
-
-          <div class="pkg-card reveal-card" data-pkg="1">
-            <div class="pkg-card-glow"></div>
-            <div class="pkg-number">١</div>
-            <div class="pkg-icon">📖</div>
-            <h3 class="pkg-title">ختمة التلاوة<br/>+ التفسير الميسر</h3>
-            <p class="pkg-desc">ختم كامل للقرآن تلاوةً مع تفسير مبسّط لكل صفحة</p>
-            <button class="btn-pkg">اعرف أكتر ←</button>
-          </div>
-
-          <div class="pkg-card reveal-card featured" data-pkg="2">
-            <div class="pkg-card-glow"></div>
-            <div class="pkg-badge">الأكثر طلباً</div>
-            <div class="pkg-number">٢</div>
-            <div class="pkg-icon">🌙</div>
-            <h3 class="pkg-title">حفظ القرآن<br/>+ التفسير الميسر</h3>
-            <p class="pkg-desc">رحلة حفظ منهجية مع تفسير يثبّت كل آية في القلب</p>
-            <button class="btn-pkg">اعرف أكتر ←</button>
-          </div>
-
-          <div class="pkg-card reveal-card" data-pkg="3">
-            <div class="pkg-card-glow"></div>
-            <div class="pkg-number">٣</div>
-            <div class="pkg-icon">⭐</div>
-            <h3 class="pkg-title">الحفظ المتقن<br/>+ التفسير الشامل</h3>
-            <p class="pkg-desc">للراغبين في أعلى درجات الإتقان والفهم العميق لكتاب الله</p>
-            <button class="btn-pkg">اعرف أكتر ←</button>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ── PACKAGE DETAIL (SPA) ── -->
-    <section id="pkg-detail" class="section pkg-detail-section" style="display:none;">
-      <div class="container pkg-detail-inner" id="pkg-detail-content">
-        <!-- filled by JS -->
-      </div>
-    </section>
-
-    <!-- ── REGISTER ── -->
-    <section id="register" class="section register-section">
-      <div class="section-pattern"></div>
-      <div class="container register-inner">
-        <div class="section-eyebrow reveal-up">انضم إلينا</div>
-        <h2 class="section-title reveal-up">سجل دلوقتي وابدأ رحلتك مع القرآن</h2>
-        <div class="register-card reveal-up" id="register-card">
-          <div class="register-selected-pkg" id="register-selected-pkg" style="display:none;"></div>
-          <div class="form-field">
-            <label for="reg-name">الاسم الكريم</label>
-            <input type="text" id="reg-name" placeholder="اكتب اسمك هنا..." autocomplete="off" />
-            <span class="field-error" id="err-name"></span>
-          </div>
-          <div class="form-field">
-            <label for="reg-phone">رقم الواتساب</label>
-            <input type="tel" id="reg-phone" placeholder="01xxxxxxxxx" autocomplete="off" />
-            <span class="field-error" id="err-phone"></span>
-          </div>
-          <button class="btn-whatsapp" id="whatsapp-btn">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            تواصل معنا على واتساب
-          </button>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ═══════════════════════════════════════════
-       FOOTER
-  ═══════════════════════════════════════════ -->
-  <footer class="footer">
-    <div class="container">
-      <p class="footer-verse">﴿ وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرٍ ﴾</p>
-      <p class="footer-copy">© ٢٠٢٥ أكاديمية طريق الهداية — جميع الحقوق محفوظة</p>
     </div>
-  </footer>
 
-  <script src="script.js"></script>
+    <div class="footer-divider reveal"></div>
+
+    <p class="footer-verse reveal">﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</p>
+    <p class="footer-verse-ref reveal">سورة المزمل — الآية 4</p>
+
+    <div class="footer-cards reveal">
+      <div class="footer-card">
+        <div class="footer-card-icon">📖</div>
+        <div class="footer-card-label">تخصصنا</div>
+        <div class="footer-card-val">تحفيظ القرآن</div>
+      </div>
+      <div class="footer-card">
+        <div class="footer-card-icon">🌍</div>
+        <div class="footer-card-label">نصل إليك</div>
+        <div class="footer-card-val">أون لاين</div>
+      </div>
+      <div class="footer-card">
+        <div class="footer-card-icon">🎓</div>
+        <div class="footer-card-label">الأعمار</div>
+        <div class="footer-card-val">١٠ – ٧٠ سنة</div>
+      </div>
+    </div>
+
+    <div style="text-align:center" class="reveal">
+      <a href="https://wa.me/201040907795" target="_blank" class="btn-whatsapp">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        تواصل معنا على واتساب
+      </a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 أكاديمية طريق الهداية — جميع الحقوق محفوظة</p>
+  </div>
+</footer>
+
+<button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="العودة للأعلى">↑</button>
+
+<script src="script.js">
+
+</script>
 </body>
 </html>

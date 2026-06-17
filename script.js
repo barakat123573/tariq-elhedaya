@@ -1,602 +1,344 @@
-/* ═══════════════════════════════════════════
-   أكاديمية طريق الهداية — script.js
-═══════════════════════════════════════════ */
+// ===== THEME =====
+const html = document.documentElement;
+const saved = localStorage.getItem('theme') || 'light';
+html.setAttribute('data-theme', saved);
 
-gsap.registerPlugin(ScrollTrigger);
+// Create toggle stars
+(function() {
+  const container = document.getElementById('toggleStars');
+  const positions = [[15,8],[22,14],[8,18],[30,6],[28,20]];
+  positions.forEach(([l,t]) => {
+    const s = document.createElement('div');
+    s.className = 'toggle-star';
+    s.style.cssText = `left:${l}px;top:${t}px`;
+    container.appendChild(s);
+  });
+})();
 
-/* ─── APP STATE ─────────────────────────── */
-const state = {
-  selectedPackage: null,   // 1 | 2 | 3
-  selectedLevel:   null,   // null | '2a' | '2b'
-  menuOpen:        false,
-};
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const curr = html.getAttribute('data-theme');
+  const next = curr === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+});
 
-/* ─── PACKAGE DATA ──────────────────────── */
-const PKG_DATA = {
+// ===== LOADER =====
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+    initAnimations();
+  }, 1800);
+});
+
+// ===== NAVBAR =====
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+  document.getElementById('backTop').classList.toggle('visible', window.scrollY > 400);
+}, { passive: true });
+
+// ===== MOBILE MENU =====
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+const overlay = document.getElementById('mobileOverlay');
+function closeMenu() { hamburger.classList.remove('open'); mobileMenu.classList.remove('open'); overlay.classList.remove('open'); }
+hamburger.addEventListener('click', () => { const open = !mobileMenu.classList.contains('open'); hamburger.classList.toggle('open', open); mobileMenu.classList.toggle('open', open); overlay.classList.toggle('open', open); });
+overlay.addEventListener('click', closeMenu);
+document.querySelectorAll('.menu-link').forEach(l => l.addEventListener('click', closeMenu));
+
+// ===== PARTICLES =====
+(function() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `left:${Math.random()*100}%;bottom:-10px;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*8}s;width:${2+Math.random()*4}px;height:${2+Math.random()*4}px`;
+    container.appendChild(p);
+  }
+})();
+
+// ===== STARS =====
+(function() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 20; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*5}s`;
+    container.appendChild(s);
+  }
+})();
+
+// ===== RIPPLE =====
+document.querySelectorAll('.btn-primary').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    const r = document.createElement('span');
+    r.className = 'ripple';
+    const rect = this.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    r.style.cssText = `width:${size}px;height:${size}px;top:${e.clientY-rect.top-size/2}px;left:${e.clientX-rect.left-size/2}px`;
+    this.appendChild(r);
+    r.addEventListener('animationend', () => r.remove());
+  });
+});
+
+// ===== 3D CARD EFFECT =====
+document.querySelectorAll('.prog-card-3d').forEach(card => {
+  const inner = card.querySelector('.prog-card-inner');
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    inner.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 5}deg)`;
+  });
+  card.addEventListener('mouseleave', () => { inner.style.transform = 'rotateY(0) rotateX(0)'; });
+});
+
+// ===== MODAL DATA =====
+const programs = {
   1: {
-    icon: '📖',
-    eyebrow: 'الباقة الأولى',
+    num: 'البرنامج الأول',
+    icon: '📜',
     title: 'ختمة التلاوة والتفسير الميسر',
-    desc: `هنختم القرآن كامل تلاوةً معاك آية آية، ومع كل صفحة هنفهم معناها بتفسير سهل وبسيط يثبت في قلبك.\n\nابدأ رحلة الختمة.. وكل حرف بحسنة والحسنة بعشر أمثالها ❤️`,
-    registerLabel: 'ختمة التلاوة والتفسير الميسر',
+    body: `<p>هنختم القرآن كامل تلاوة معاك آية آية، ومع كل صفحة هنفهم معناها بتفسير سهل وبسيط يثبت في قلبك.</p>
+      <p><strong>ما ستحصل عليه في هذا البرنامج:</strong></p>
+      <p>✦ ختمة كاملة للقرآن الكريم تلاوةً بصوتك</p>
+      <p>✦ تفسير ميسر لكل صفحة تقرأها</p>
+      <p>✦ تصحيح مستمر للمخارج والصفات</p>
+      <p>✦ متابعة شخصية من معلم متخصص</p>
+      <p class="modal-gold-text">ابدأ رحلة الختمة.. وكل حرف بحسنة والحسنة بعشر أمثالها ❤️</p>`,
+    hasPath: false
   },
   2: {
-    icon: '🌙',
-    eyebrow: 'الباقة الثانية',
+    num: 'البرنامج الثاني',
+    icon: '⭐',
     title: 'حفظ القرآن + التفسير الميسر',
-    registerLabel: 'حفظ القرآن مع التفسير الميسر',
-    levelA: {
-      icon: '📚',
-      title: 'تصحيح التلاوة + الحفظ',
-      btnLabel: 'محتاج أحسن قراءتي الأول',
-      desc: 'هنبدأ معاك بـ ٥ حصص تصحيح تلاوة ثم رحلة حفظ مناسبة لك مع تفسير ميسر لكل آية.',
-      registerLabel: 'تصحيح التلاوة ثم الحفظ - الباقة الثانية',
-    },
-    levelB: {
-      icon: '🚀',
-      title: 'ابدأ الحفظ مباشرة',
-      btnLabel: 'قراءتي كويسة وعايز أبدأ حفظ',
-      desc: 'هنبدأ الحفظ مع تصحيح التلاوة أولًا بأول وتفسير يساعدك على فهم القرآن وتثبيت حفظه.',
-      registerLabel: 'الحفظ مباشرة - الباقة الثانية',
-    },
+    body: `<p><strong>اختر مستواك عشان نبدأ صح</strong></p>`,
+    hasPath: true,
+    paths: [
+      {
+        label: 'المسار الأول',
+        title: 'محتاج أحسن قراءتي الأول',
+        desc: 'هنبدأ معاك بـ 5 حصص تصحيح تلاوة حتى تصبح قراءتك متقنة، بعد ذلك نبدأ رحلة الحفظ مع تفسير ميسر لكل آية.'
+      },
+      {
+        label: 'المسار الثاني',
+        title: 'قراءتي كويسة وعايز أبدأ حفظ',
+        desc: 'هنبدأ الحفظ مباشرة مع تصحيح مستمر للتلاوة، وكل جزء تحفظه ستفهم تفسيره بطريقة سهلة تساعدك على التثبيت.'
+      }
+    ]
   },
   3: {
-    icon: '⭐',
-    eyebrow: 'الباقة الثالثة — أعلى مستوى',
-    title: 'باقة المتقن',
-    desc: `هنا ليس فقط حفظ وتجويد، بل فهم عميق لكتاب الله، مع دراسة التفسير الكامل وأسباب النزول والأحاديث المرتبطة بالآيات.\n\nهذه رحلة أهل القرآن بإتقان وتميز.`,
-    registerLabel: 'الحفظ المتقن والتفسير الشامل',
-  },
+    num: 'البرنامج الثالث',
+    icon: '🏅',
+    title: 'الحفظ المتقن + التفسير الشامل',
+    body: `<p>هنا ليست رحلة حفظ فقط، بل رحلة فهم عميق لكتاب الله.</p>
+      <p><strong>ستدرس في هذا البرنامج:</strong></p>
+      <p>✦ <strong>التفسير الشامل</strong> — فهم عميق لكل آية</p>
+      <p>✦ <strong>أسباب النزول</strong> — السياق التاريخي لكل سورة</p>
+      <p>✦ <strong>الأحاديث النبوية</strong> المرتبطة بالآيات</p>
+      <p>✦ <strong>أحكام التجويد</strong> بصورة تفصيلية</p>
+      <p class="modal-gold-text">هذه الرحلة لمن يريد أن يكون من أهل القرآن بإتقان 🌟</p>`,
+    hasPath: false
+  }
 };
 
-/* ─── WHATSAPP NUMBER ──────────────────── */
-const WA_NUMBER = '201040907795';
+let currentProg = null;
+let selectedPath = null;
+let formVisible = false;
 
-/* ═══════════════════════════════════════════
-   LOADER
-═══════════════════════════════════════════ */
-function initLoader() {
-  const loader    = document.getElementById('loader');
-  const content   = loader.querySelector('.loader-content');
-  const barFill   = document.getElementById('loader-bar-fill');
-  const main      = document.getElementById('main-content');
-  const header    = document.getElementById('header');
+// ===== OPEN MODAL =====
+function openModal(n) {
+  currentProg = n;
+  selectedPath = null;
+  formVisible = false;
 
-  main.style.opacity   = '0';
-  header.style.opacity = '0';
+  const prog = programs[n];
+  document.getElementById('modalProgNum').textContent = prog.num + ' ' + prog.icon;
+  document.getElementById('modalTitle').textContent = prog.title;
 
-  const tl = gsap.timeline();
-
-  tl
-    .to(content, { opacity: 1, duration: 0.6, ease: 'power2.out' })
-    .from('.loader-logo-wrap', { scale: 0.6, opacity: 0, duration: 0.9, ease: 'back.out(1.8)' }, '-=0.3')
-    .from('.loader-title', { y: 20, opacity: 0, duration: 0.7, ease: 'power2.out' }, '-=0.5')
-    .from('.loader-sub',   { y: 15, opacity: 0, duration: 0.6, ease: 'power2.out' }, '-=0.4')
-    .to(barFill, { width: '100%', duration: 1.4, ease: 'power1.inOut' }, '-=0.2')
-    .to('.loader-logo-wrap', {
-        boxShadow: '0 0 80px rgba(212,175,55,0.55)',
-        duration: 0.6,
-        yoyo: true,
-        repeat: 1,
-        ease: 'sine.inOut'
-      }, '-=0.6')
-    .to(loader, {
-        clipPath: 'ellipse(0% 0% at 50% 50%)',
-        duration: 1.0,
-        ease: 'expo.inOut',
-        delay: 0.3,
-      })
-    .to(loader, { display: 'none', duration: 0 })
-    .to(header, { opacity: 1, duration: 0.5, ease: 'power2.out' }, '-=0.5')
-    .to(main,   { opacity: 1, duration: 0.5, ease: 'power2.out' }, '-=0.4');
-
-  tl.call(initHeroAnimations, null, '-=0.2');
-  tl.call(initScrollAnimations);
-}
-
-/* ═══════════════════════════════════════════
-   HERO ANIMATIONS
-═══════════════════════════════════════════ */
-function initHeroAnimations() {
-  const tl = gsap.timeline();
-
-  tl
-    .from('#hero-verse-card', {
-        opacity: 0, y: 60, scale: 0.93,
-        duration: 1.1, ease: 'expo.out',
-      })
-    .from('.quran-verse', {
-        opacity: 0, y: 20,
-        duration: 0.8, ease: 'power2.out',
-      }, '-=0.5')
-    .from('.quran-card-label, .quran-card-ref', {
-        opacity: 0, duration: 0.5, stagger: 0.1, ease: 'power2.out',
-      }, '-=0.4')
-    .from('#hero-text .hero-headline', {
-        opacity: 0, y: 40,
-        duration: 0.9, ease: 'power3.out',
-      }, '-=0.5')
-    .from('#hero-text .hero-sub', {
-        opacity: 0, y: 25,
-        duration: 0.7, ease: 'power2.out',
-      }, '-=0.5')
-    .from('#hero-text .btn-gold', {
-        opacity: 0, y: 20, scale: 0.92,
-        duration: 0.7, ease: 'back.out(1.5)',
-      }, '-=0.4')
-    .from('.hero-scroll-hint', {
-        opacity: 0, duration: 0.6,
-      }, '-=0.2');
-
-  /* floating verse card */
-  gsap.to('#hero-verse-card', {
-    y: -12,
-    duration: 3.5,
-    ease: 'sine.inOut',
-    yoyo: true,
-    repeat: -1,
-    delay: 1.5,
-  });
-}
-
-/* ═══════════════════════════════════════════
-   SCROLL ANIMATIONS
-═══════════════════════════════════════════ */
-function initScrollAnimations() {
-
-  /* generic reveal-up */
-  gsap.utils.toArray('.reveal-up').forEach(el => {
-    gsap.to(el, {
-      opacity: 1, y: 0,
-      duration: 0.85, ease: 'power3.out',
-      scrollTrigger: {
-        trigger: el,
-        start: 'top 88%',
-        once: true,
-      }
+  // Build body
+  let bodyHtml = prog.body;
+  if (prog.hasPath && prog.paths) {
+    bodyHtml += `<div class="path-options" id="modalPaths">`;
+    prog.paths.forEach((p, i) => {
+      bodyHtml += `<div class="path-option" onclick="selectModalPath(this, '${p.title}', ${n})" data-idx="${i}">
+        <span class="path-label">${p.label}</span>
+        <h4>${p.title}</h4>
+        <p>${p.desc}</p>
+      </div>`;
     });
-  });
-
-  /* package cards stagger */
-  gsap.utils.toArray('.reveal-card').forEach((card, i) => {
-    gsap.to(card, {
-      opacity: 1, y: 0, scale: 1,
-      duration: 0.85, ease: 'power3.out',
-      delay: i * 0.1,
-      scrollTrigger: {
-        trigger: '#packages-grid',
-        start: 'top 85%',
-        once: true,
-      }
-    });
-  });
-
-  /* header scroll state */
-  window.addEventListener('scroll', () => {
-    const header = document.getElementById('header');
-    if (window.scrollY > 50) header.classList.add('scrolled');
-    else header.classList.remove('scrolled');
-  }, { passive: true });
-}
-
-/* ═══════════════════════════════════════════
-   HAMBURGER MENU
-═══════════════════════════════════════════ */
-function initMenu() {
-  const hamburger = document.getElementById('hamburger');
-  const menu      = document.getElementById('slide-menu');
-  const overlay   = document.getElementById('menu-overlay');
-  const closeBtn  = document.getElementById('menu-close');
-  const items     = menu.querySelectorAll('.menu-list li');
-
-  function openMenu() {
-    state.menuOpen = true;
-    menu.style.display = 'flex';
-    overlay.classList.add('active');
-
-    gsap.timeline()
-      .to(menu, { x: 0, duration: 0.45, ease: 'power3.out' })
-      .to(items, {
-          opacity: 1, x: 0,
-          duration: 0.4, ease: 'power2.out',
-          stagger: 0.07,
-        }, '-=0.2');
+    bodyHtml += `</div>`;
   }
+  document.getElementById('modalBody').innerHTML = bodyHtml;
 
-  function closeMenu() {
-    state.menuOpen = false;
-    overlay.classList.remove('active');
-
-    gsap.timeline()
-      .to(items, { opacity: 0, x: -10, duration: 0.2, stagger: 0.04 })
-      .to(menu, {
-          x: '-100%',
-          duration: 0.4,
-          ease: 'power3.in',
-          onComplete: () => { menu.style.display = ''; }
-        }, '-=0.1');
-  }
-
-  hamburger.addEventListener('click', openMenu);
-  closeBtn.addEventListener('click', closeMenu);
-  overlay.addEventListener('click', closeMenu);
-
-  /* init menu position */
-  gsap.set(menu, { x: '-100%' });
-  gsap.set(items, { opacity: 0, x: -20 });
-
-  /* menu link navigation */
-  document.querySelectorAll('.menu-link').forEach(link => {
-    link.addEventListener('click', e => {
-      e.preventDefault();
-      const target = link.dataset.scrollLink;
-      closeMenu();
-      setTimeout(() => scrollToSection(target), 400);
-    });
-  });
-}
-
-/* ═══════════════════════════════════════════
-   SCROLL TO SECTION
-═══════════════════════════════════════════ */
-function scrollToSection(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const offset = id === 'hero' ? 0 : 80;
-  const top = el.getBoundingClientRect().top + window.scrollY - offset;
-  window.scrollTo({ top, behavior: 'smooth' });
-}
-
-/* ─── Data buttons (smooth) ─────────────── */
-document.querySelectorAll('[data-scroll-link]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    scrollToSection(btn.dataset.scrollLink);
-  });
-});
-
-/* ═══════════════════════════════════════════
-   PACKAGE CARDS CLICK
-═══════════════════════════════════════════ */
-function initPackageCards() {
-  document.querySelectorAll('.pkg-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const pkgNum = parseInt(card.dataset.pkg);
-      openPackageDetail(pkgNum);
-    });
-    card.querySelector('.btn-pkg').addEventListener('click', e => {
-      e.stopPropagation();
-      const pkgNum = parseInt(card.dataset.pkg);
-      openPackageDetail(pkgNum);
-    });
-  });
-}
-
-/* ═══════════════════════════════════════════
-   SPA — PACKAGE DETAIL
-═══════════════════════════════════════════ */
-function openPackageDetail(pkgNum) {
-  state.selectedPackage = pkgNum;
-  state.selectedLevel   = null;
-
-  const detailSection = document.getElementById('pkg-detail');
-  const content       = document.getElementById('pkg-detail-content');
-
-  /* build content */
-  if (pkgNum === 2) {
-    content.innerHTML = buildPkg2LevelSelect();
+  // Build footer
+  let footerHtml = '';
+  if (prog.hasPath) {
+    footerHtml = `<button class="btn-join" id="modalJoinBtn" onclick="showModalForm(${n})" disabled>اختر مسارك أولاً →</button>`;
   } else {
-    content.innerHTML = buildPkgSimple(pkgNum);
+    footerHtml = `<button class="btn-join" id="modalJoinBtn" onclick="showModalForm(${n})">انضم الآن →</button>`;
   }
+  document.getElementById('modalFooter').innerHTML = footerHtml;
 
-  /* show section */
-  detailSection.style.display = '';
+  // Open overlay
+  const overlay = document.getElementById('modalOverlay');
+  const sheet = document.getElementById('modalSheet');
+  overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
 
-  /* animate out packages, in detail */
-  const pkgSection = document.getElementById('packages');
-
-  gsap.timeline()
-    .to(pkgSection, { opacity: 0, y: -30, duration: 0.4, ease: 'power2.in',
-        onComplete: () => {
-          pkgSection.style.display = 'none';
-          pkgSection.style.opacity = '';
-          pkgSection.style.transform = '';
-        }})
-    .from(detailSection, { opacity: 0, y: 40, duration: 0.6, ease: 'power3.out' }, '-=0.05')
-    .from('#pkg-detail-content > *', {
-        opacity: 0, y: 20,
-        stagger: 0.09,
-        duration: 0.55,
-        ease: 'power2.out',
-      }, '-=0.35');
-
-  scrollToSection('pkg-detail');
-  attachDetailListeners();
+  gsap.fromTo(sheet,
+    { y: '100%', scale: 0.97 },
+    { y: '0%', scale: 1, duration: 0.55, ease: 'power3.out' }
+  );
+  gsap.from('#modalBody > *', { opacity: 0, y: 16, stagger: 0.07, duration: 0.4, delay: 0.25, ease: 'power2.out' });
 }
 
-function buildPkgSimple(pkgNum) {
-  const d = PKG_DATA[pkgNum];
-  const descHtml = d.desc.replace(/\n/g, '<br/>');
-  return `
-    <div class="pkg-detail-header">
-      <span class="pkg-detail-eyebrow">${d.eyebrow}</span>
-      <div class="pkg-detail-icon">${d.icon}</div>
-      <h2 class="pkg-detail-title">${d.title}</h2>
-    </div>
-    <p class="pkg-detail-desc">${descHtml}</p>
-    <div class="pkg-detail-actions">
-      <button class="btn-gold" id="detail-register-btn">تسجيل</button>
-      <button class="btn-back" id="detail-back-btn">← عودة للباقات</button>
-    </div>
-  `;
+// ===== SELECT PATH =====
+function selectModalPath(el, pathTitle, progNum) {
+  document.querySelectorAll('#modalPaths .path-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPath = pathTitle;
+  const btn = document.getElementById('modalJoinBtn');
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = 'انضم الآن →';
+    gsap.from(btn, { scale: 0.96, duration: 0.25, ease: 'power2.out' });
+  }
 }
 
-function buildPkg2LevelSelect() {
-  const d = PKG_DATA[2];
-  return `
-    <div class="pkg-detail-header">
-      <span class="pkg-detail-eyebrow">${d.eyebrow}</span>
-      <div class="pkg-detail-icon">${d.icon}</div>
-      <h2 class="pkg-detail-title">${d.title}</h2>
-    </div>
-    <p class="level-select-title">اختر مستواك عشان نبدأ صح</p>
-    <div class="level-cards">
-      <div class="level-card" data-level="a">
-        <div class="level-card-icon">${d.levelA.icon}</div>
-        <div class="level-card-title">${d.levelA.btnLabel}</div>
-        <div class="level-card-sub">تصحيح التلاوة أولاً ثم الحفظ</div>
+// ===== SHOW FORM IN MODAL =====
+function showModalForm(n) {
+  if (formVisible) return;
+  formVisible = true;
+
+  const body = document.getElementById('modalBody');
+  const pathLine = selectedPath ? `<div id="selected-path-display">المسار المختار: ${selectedPath}</div>` : '';
+
+  const formHtml = `<div class="reg-form-section" id="regFormSection" style="display:block;">
+    <div style="border-top:1px solid var(--border-subtle);margin:1rem 0 1.25rem;"></div>
+    <h3>🌿 سجّل بياناتك للانضمام</h3>
+    ${pathLine}
+    <form onsubmit="submitModalForm(event, ${n}, '${programs[n].title}')">
+      <div class="field-group" id="fg-name-${n}">
+        <input type="text" id="name-${n}" placeholder=" " autocomplete="name">
+        <label for="name-${n}">الاسم بالكامل</label>
+        <div class="field-error">الرجاء إدخال اسمك</div>
       </div>
-      <div class="level-card" data-level="b">
-        <div class="level-card-icon">${d.levelB.icon}</div>
-        <div class="level-card-title">${d.levelB.btnLabel}</div>
-        <div class="level-card-sub">ابدأ الحفظ مباشرة</div>
+      <div class="field-group" id="fg-wa-${n}">
+        <input type="tel" id="wa-${n}" placeholder=" " autocomplete="tel">
+        <label for="wa-${n}">رقم الواتساب</label>
+        <div class="field-error">الرجاء إدخال رقم واتساب صحيح</div>
       </div>
-    </div>
-    <button class="btn-back" id="detail-back-btn">← عودة للباقات</button>
-  `;
-}
+      <div class="field-group" id="fg-age-${n}">
+        <input type="number" id="age-${n}" placeholder=" " min="10" max="99">
+        <label for="age-${n}">العمر</label>
+        <div class="field-error">الرجاء إدخال عمر صحيح (10-99)</div>
+      </div>
+      <button type="submit" class="btn-join" style="margin-top:0.5rem">إرسال عبر واتساب 💚</button>
+    </form>
+  </div>`;
 
-function buildPkg2LevelDetail(level) {
-  const d = level === 'a' ? PKG_DATA[2].levelA : PKG_DATA[2].levelB;
-  return `
-    <div class="pkg-detail-header">
-      <span class="pkg-detail-eyebrow">الباقة الثانية</span>
-      <div class="pkg-detail-icon">${d.icon}</div>
-      <h2 class="pkg-detail-title">${d.title}</h2>
-    </div>
-    <div class="level-detail-content">
-      <p class="level-detail-desc">${d.desc}</p>
-    </div>
-    <div class="pkg-detail-actions">
-      <button class="btn-gold" id="detail-register-btn">تسجيل</button>
-      <button class="btn-back" id="detail-level-back-btn">← اختيار المستوى</button>
-      <button class="btn-back" id="detail-back-btn">← عودة للباقات</button>
-    </div>
-  `;
-}
+  body.insertAdjacentHTML('beforeend', formHtml);
 
-function attachDetailListeners() {
-  const content = document.getElementById('pkg-detail-content');
+  const formEl = document.getElementById('regFormSection');
+  gsap.fromTo(formEl,
+    { opacity: 0, y: 24 },
+    { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }
+  );
 
-  /* back to packages */
-  const backBtn = content.querySelector('#detail-back-btn');
-  if (backBtn) backBtn.addEventListener('click', closePackageDetail);
-
-  /* level select (pkg 2) */
-  content.querySelectorAll('.level-card').forEach(card => {
-    card.addEventListener('click', () => {
-      const lv = card.dataset.level;
-      state.selectedLevel = lv;
-      animateContentChange(() => {
-        content.innerHTML = buildPkg2LevelDetail(lv);
-        attachDetailListeners();
-      });
-    });
-  });
-
-  /* level back (pkg 2) */
-  const lvBackBtn = content.querySelector('#detail-level-back-btn');
-  if (lvBackBtn) {
-    lvBackBtn.addEventListener('click', () => {
-      state.selectedLevel = null;
-      animateContentChange(() => {
-        content.innerHTML = buildPkg2LevelSelect();
-        attachDetailListeners();
-      });
-    });
+  // Update footer button
+  const footerBtn = document.getElementById('modalJoinBtn');
+  if (footerBtn) {
+    footerBtn.style.display = 'none';
   }
 
-  /* register */
-  const regBtn = content.querySelector('#detail-register-btn');
-  if (regBtn) {
-    regBtn.addEventListener('click', () => {
-      goToRegister();
-    });
-  }
+  setTimeout(() => {
+    const inp = formEl.querySelector('input');
+    if (inp) inp.focus();
+    // Scroll to form
+    const modalBody = document.getElementById('modalBody');
+    modalBody.scrollTo({ top: modalBody.scrollHeight, behavior: 'smooth' });
+  }, 300);
 }
 
-function animateContentChange(callback) {
-  const content = document.getElementById('pkg-detail-content');
-  gsap.timeline()
-    .to(content, { opacity: 0, y: -15, duration: 0.3, ease: 'power2.in',
-        onComplete: callback })
-    .from(content, { opacity: 0, y: 20, duration: 0.45, ease: 'power2.out' })
-    .from('#pkg-detail-content > *', {
-        opacity: 0, y: 15,
-        stagger: 0.07, duration: 0.4, ease: 'power2.out',
-      }, '-=0.3');
-}
+// ===== SUBMIT FORM =====
+function submitModalForm(e, n, progName) {
+  e.preventDefault();
+  const name = document.getElementById(`name-${n}`);
+  const wa = document.getElementById(`wa-${n}`);
+  const age = document.getElementById(`age-${n}`);
+  let valid = true;
 
-function closePackageDetail() {
-  const detailSection = document.getElementById('pkg-detail');
-  const pkgSection    = document.getElementById('packages');
-
-  pkgSection.style.display = '';
-
-  gsap.timeline()
-    .to(detailSection, { opacity: 0, y: -20, duration: 0.35, ease: 'power2.in',
-        onComplete: () => {
-          detailSection.style.display = 'none';
-          detailSection.style.opacity = '';
-          detailSection.style.transform = '';
-          state.selectedPackage = null;
-          state.selectedLevel   = null;
-          /* reset register */
-          const selPkg = document.getElementById('register-selected-pkg');
-          selPkg.style.display = 'none';
-          selPkg.textContent   = '';
-        }})
-    .from(pkgSection, { opacity: 0, y: 30, duration: 0.5, ease: 'power3.out' });
-
-  scrollToSection('packages');
-}
-
-/* ═══════════════════════════════════════════
-   NAVIGATE TO REGISTER
-═══════════════════════════════════════════ */
-function goToRegister() {
-  /* determine label */
-  let label = '';
-  if (state.selectedPackage === 2) {
-    if (state.selectedLevel === 'a') label = PKG_DATA[2].levelA.registerLabel;
-    else if (state.selectedLevel === 'b') label = PKG_DATA[2].levelB.registerLabel;
-    else label = PKG_DATA[2].registerLabel;
-  } else if (state.selectedPackage) {
-    label = PKG_DATA[state.selectedPackage].registerLabel;
-  }
-
-  const selPkg = document.getElementById('register-selected-pkg');
-  if (label) {
-    selPkg.textContent   = `📦 الباقة المختارة: ${label}`;
-    selPkg.style.display = 'block';
-  }
-
-  scrollToSection('register');
-
-  /* pulse register card */
-  gsap.fromTo('#register-card', {
-    scale: 0.96, opacity: 0.6,
-  }, {
-    scale: 1, opacity: 1,
-    duration: 0.55, ease: 'back.out(1.7)',
-  });
-}
-
-/* ═══════════════════════════════════════════
-   REGISTRATION & WHATSAPP
-═══════════════════════════════════════════ */
-function initRegistration() {
-  document.getElementById('whatsapp-btn').addEventListener('click', () => {
-    const nameInput  = document.getElementById('reg-name');
-    const phoneInput = document.getElementById('reg-phone');
-    const errName    = document.getElementById('err-name');
-    const errPhone   = document.getElementById('err-phone');
-
-    let valid = true;
-
-    /* clear */
-    nameInput.classList.remove('error');
-    phoneInput.classList.remove('error');
-    errName.textContent  = '';
-    errPhone.textContent = '';
-
-    const name  = nameInput.value.trim();
-    const phone = phoneInput.value.trim();
-
-    if (!name) {
+  [
+    { el: name, fg: `fg-name-${n}`, check: v => v.trim().length >= 2 },
+    { el: wa, fg: `fg-wa-${n}`, check: v => /^\d{7,15}$/.test(v.replace(/[\s\+\-]/g, '')) },
+    { el: age, fg: `fg-age-${n}`, check: v => parseInt(v) >= 10 && parseInt(v) <= 99 },
+  ].forEach(({ el, fg, check }) => {
+    const ok = check(el.value);
+    const fg_el = document.getElementById(fg);
+    fg_el.classList.toggle('error', !ok);
+    if (!ok) {
       valid = false;
-      nameInput.classList.add('error');
-      errName.textContent = 'من فضلك اكتب اسمك';
-      shakeField(nameInput);
+      gsap.from(fg_el, { x: -6, duration: 0.05, repeat: 5, yoyo: true, ease: 'power2.inOut' });
     }
-
-    if (!phone || phone.length < 8) {
-      valid = false;
-      phoneInput.classList.add('error');
-      errPhone.textContent = 'من فضلك اكتب رقم واتساب صحيح';
-      shakeField(phoneInput);
-    }
-
-    if (!valid) return;
-
-    /* build package label */
-    let pkgLabel = 'لم يتم اختيار باقة';
-    if (state.selectedPackage === 2) {
-      if (state.selectedLevel === 'a') pkgLabel = PKG_DATA[2].levelA.registerLabel;
-      else if (state.selectedLevel === 'b') pkgLabel = PKG_DATA[2].levelB.registerLabel;
-      else pkgLabel = PKG_DATA[2].registerLabel;
-    } else if (state.selectedPackage) {
-      pkgLabel = PKG_DATA[state.selectedPackage].registerLabel;
-    }
-
-    /* format message */
-    const msg = encodeURIComponent(
-      `السلام عليكم ورحمة الله وبركاته 🌿\n\n` +
-      `أريد التسجيل في أكاديمية طريق الهداية\n\n` +
-      `الاسم: ${name}\n` +
-      `رقم الواتساب: ${phone}\n` +
-      `الباقة المختارة: ${pkgLabel}\n\n` +
-      `جزاكم الله خيراً ❤️`
-    );
-
-    /* button feedback */
-    const btn = document.getElementById('whatsapp-btn');
-    btn.textContent = '✅ جارٍ الفتح...';
-    btn.style.opacity = '0.8';
-    setTimeout(() => {
-      btn.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg> تواصل معنا على واتساب`;
-      btn.style.opacity = '1';
-    }, 1500);
-
-    window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`, '_blank');
   });
+
+  if (!valid) return;
+
+  let fullProg = progName;
+  if (selectedPath) fullProg += ` — ${selectedPath}`;
+
+  const msg = `السلام عليكم ورحمة الله وبركاته،
+أرغب في الانضمام إلى أكاديمية طريق الهداية.
+
+الاسم: ${name.value.trim()}
+العمر: ${age.value}
+رقم الواتساب: ${wa.value.trim()}
+البرنامج المختار: ${fullProg}`;
+
+  window.open(`https://wa.me/201040907795?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
-function shakeField(el) {
-  gsap.timeline()
-    .to(el, { x: -8, duration: 0.07 })
-    .to(el, { x:  8, duration: 0.07 })
-    .to(el, { x: -5, duration: 0.07 })
-    .to(el, { x:  5, duration: 0.07 })
-    .to(el, { x:  0, duration: 0.07 });
+// ===== CLOSE MODAL =====
+function closeModal() {
+  const overlay = document.getElementById('modalOverlay');
+  const sheet = document.getElementById('modalSheet');
+  gsap.to(sheet, { y: '100%', scale: 0.97, duration: 0.4, ease: 'power2.in', onComplete: () => {
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+    currentProg = null;
+    selectedPath = null;
+    formVisible = false;
+  }});
 }
 
-/* ═══════════════════════════════════════════
-   PACKAGE CARD FLOAT EFFECTS
-═══════════════════════════════════════════ */
-function initCardFloats() {
-  document.querySelectorAll('.pkg-card').forEach((card, i) => {
-    gsap.to(card, {
-      y: -6,
-      duration: 2.5 + i * 0.4,
-      ease: 'sine.inOut',
-      yoyo: true,
-      repeat: -1,
-      delay: i * 0.5,
-    });
-  });
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
 }
 
-/* ═══════════════════════════════════════════
-   HEADER LOGO CLICK
-═══════════════════════════════════════════ */
-document.querySelector('.header-logo').addEventListener('click', () => {
-  scrollToSection('hero');
-});
+// Close on Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
-/* ═══════════════════════════════════════════
-   INIT
-═══════════════════════════════════════════ */
-window.addEventListener('DOMContentLoaded', () => {
-  initMenu();
-  initPackageCards();
-  initRegistration();
-  initLoader();
+// ===== GSAP ANIMATIONS =====
+function initAnimations() {
+  gsap.registerPlugin(ScrollTrigger);
 
-  /* card floats after reveal */
-  ScrollTrigger.create({
-    trigger: '#packages-grid',
-    start: 'top 85%',
-    once: true,
-    onEnter: () => setTimeout(initCardFloats, 900),
+  gsap.from('.hero-verse', { opacity: 0, y: 40, duration: 1, ease: 'power3.out', delay: 0.2 });
+  gsap.from('.hero-tagline', { opacity: 0, y: 30, duration: 0.9, ease: 'power3.out', delay: 0.5 });
+  gsap.from('.hero-sub', { opacity: 0, y: 20, duration: 0.8, ease: 'power2.out', delay: 0.7 });
+  gsap.from('#startBtn', { opacity: 0, scale: 0.85, duration: 0.7, ease: 'back.out(1.7)', delay: 0.9 });
+
+  gsap.utils.toArray('.reveal').forEach(el => {
+    gsap.to(el, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
-});
+
+  gsap.utils.toArray('.about-card').forEach((card, i) => {
+    gsap.to(card, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out', scrollTrigger: { trigger: card, start: 'top 90%' }, delay: i * 0.1 });
+  });
+
+  gsap.utils.toArray('.prog-card').forEach((card, i) => {
+    gsap.to(card, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: card, start: 'top 88%' }, delay: i * 0.15 });
+  });
+
+  gsap.from('footer', { opacity: 0, y: 30, duration: 0.8, ease: 'power2.out', scrollTrigger: { trigger: 'footer', start: 'top 90%' } });
+}
